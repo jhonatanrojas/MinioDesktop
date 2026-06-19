@@ -5,6 +5,7 @@ Instantiates all services and injects them into UI tabs.
 """
 from __future__ import annotations
 
+import platform
 import sys
 from pathlib import Path
 from tkinter import messagebox, filedialog
@@ -19,12 +20,10 @@ from app.ui.upload_tab import UploadTab
 from app.utils.thread_dispatcher import ThreadDispatcher
 
 # ── Icon resolution (works both in dev and PyInstaller --onefile) ─────────
-def _get_icon_path() -> Path:
+def _get_assets_dir() -> Path:
     if hasattr(sys, "_MEIPASS"):
-        base = Path(sys._MEIPASS)
-    else:
-        base = Path(__file__).resolve().parent.parent.parent
-    return base / "assets" / "icon.ico"
+        return Path(sys._MEIPASS) / "assets"
+    return Path(__file__).resolve().parent.parent.parent / "assets"
 
 
 class App(ctk.CTk):
@@ -52,7 +51,7 @@ class App(ctk.CTk):
         self.geometry(self.APP_GEOMETRY)
         self.minsize(760, 580)
 
-        self._set_icon()
+        self._set_window_icon()
 
         # ── Services (DI root) ───────────────────────────────────────────
         self._config = ConfigManager()
@@ -146,17 +145,18 @@ class App(ctk.CTk):
                 text=f"mc: {self._runner.mc_path}", text_color="#2ecc71"
             )
         else:
-            self._mc_status_label.configure(text="mc: no encontrado", text_color="#e74c3c")
+            self._mc_status_label.configure(
+                text="mc: no encontrado", text_color="#e74c3c"
+            )
             answer = messagebox.askquestion(
-                "mc.exe no encontrado",
-                "No se encontró mc.exe en el PATH.\n\n"
+                "mc no encontrado",
+                "No se encontró el binario 'mc' en el PATH.\n\n"
                 "¿Deseas seleccionar la ubicación manualmente?",
                 icon="warning",
             )
             if answer == "yes":
                 path = filedialog.askopenfilename(
-                    title="Selecciona mc.exe",
-                    filetypes=[("Ejecutable", "*.exe"), ("Todos", "*")],
+                    title="Selecciona el binario mc",
                 )
                 if path:
                     self._runner.mc_path = path
@@ -174,13 +174,22 @@ class App(ctk.CTk):
         self._browser_tab.refresh_aliases()
 
     # ------------------------------------------------------------------ #
-    #  Icon                                                                #
+    #  Icon  (cross-platform)                                              #
     # ------------------------------------------------------------------ #
 
-    def _set_icon(self) -> None:
-        icon = _get_icon_path()
-        if icon.exists():
-            try:
-                self.iconbitmap(str(icon))
-            except Exception:
-                pass  # Non-critical; continue without icon
+    def _set_window_icon(self) -> None:
+        """Set the window icon — ICO on Windows, PNG on Linux."""
+        assets = _get_assets_dir()
+        try:
+            if platform.system() == "Windows":
+                ico = assets / "icon.ico"
+                if ico.exists():
+                    self.iconbitmap(str(ico))
+            else:
+                png = assets / "icon_src.png"
+                if png.exists():
+                    from tkinter import PhotoImage  # noqa: PLC0415
+                    photo = PhotoImage(file=str(png))
+                    self.wm_iconphoto(True, photo)
+        except Exception:
+            pass  # Non-critical; continue without icon

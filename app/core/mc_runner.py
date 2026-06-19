@@ -76,22 +76,27 @@ class McRunner:
 
     @staticmethod
     def find_mc() -> Optional[str]:
-        """Search local directory, bundle directory, and PATH for mc.exe."""
+        """Search local directory, bundle directory, and PATH for mc/mc.exe."""
         import os
         import sys
-        
+
+        _BINARIES = ("mc.exe", "mc")
+
         # 1. Local working directory
-        if os.path.exists("mc.exe"):
-            return os.path.abspath("mc.exe")
-            
-        # 2. Same directory as the script or the built .exe
+        for name in _BINARIES:
+            path = os.path.abspath(name)
+            if os.path.exists(path):
+                return path
+
+        # 2. Same directory as the script or the built executable
         exe_dir = os.path.dirname(
             sys.executable if getattr(sys, "frozen", False) else os.path.abspath(sys.argv[0])
         )
-        adjacent = os.path.join(exe_dir, "mc.exe")
-        if os.path.exists(adjacent):
-            return adjacent
-            
+        for name in _BINARIES:
+            adjacent = os.path.join(exe_dir, name)
+            if os.path.exists(adjacent):
+                return adjacent
+
         # 3. System PATH
         return shutil.which("mc") or shutil.which("mc.exe")
 
