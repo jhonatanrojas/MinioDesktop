@@ -1,0 +1,42 @@
+# ── Config ─────────────────────────────────────────────────────────
+config.json
+
+# ── Python ─────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyz
+*.pywz
+*.egg
+*.egg-info/
+dist/
+build/
+*.spec
+*.manifest
+*.log
+
+# ── Virtual environment ────────────────────────────────────────────
+.venv/
+venv/
+env/
+.virtualenv/
+
+# ── IDE / Editor ───────────────────────────────────────────────────
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Secrets / env ─────────────────────────────────────────────────
+.env
+.env.*
+*.ovpn
+
+# ── PyInstaller ───────────────────────────────────────────────────
+*.exe
+!mc.exe
